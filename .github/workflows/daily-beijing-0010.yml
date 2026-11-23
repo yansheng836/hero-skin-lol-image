@@ -12,14 +12,17 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           java-version: '8' # 根据您的 jar 包需求修改版本，例如 '8', '11', '17', '21'
           distribution: 'temurin' # 指定使用 Temurin 发行版（OpenJDK）
+          # setup-java 来自 GitHub release 的下载偶发拿到损坏文件（Extracting 时报
+          # "gzip: stdin: not in gzip format"，如 run 44952466281），pre-download 让下载自带重试。
+          pre-download: 'true'
           #cache: 'maven' # 如果您在 CI 中使用 Maven，可以添加缓存
-        
+
       - name: Show current time (UTC)
         run: date -u +"%Y-%m-%d %H:%M:%S UTC"
 
@@ -48,11 +51,11 @@ jobs:
           #git config --global core.autocrlf input
           # 忽略行尾的回车
           git config --global core.whitespace cr-at-eol
-  
+
           git status
           git add .
           # Force the build to succeed, even if no files were changed
-  
+
           #git commit -m 'Update generated files' || true
           # 如果文件没有更新时
           if [[ -n $(git status --porcelain) ]]; then
@@ -62,6 +65,3 @@ jobs:
               echo '没改变，不提交'
               #git commit --allow-empty -m 'Update generated files(no file change)'
           fi
-
-          
-          
